@@ -8,9 +8,21 @@ The `backend` directory contains the API and xUnit tests. The `frontend` directo
 
 ## Local development
 
-Run the API with `dotnet run --project backend/MeetingRoomBooking.Api --launch-profile https`. Swagger UI is available at `https://localhost:7046/swagger` in Development. Run the Angular app from `frontend` with `npm start`; it serves `http://localhost:4200`.
+From a clean checkout, run `dotnet restore backend/MeetingRoomBooking.sln`, then `dotnet run --project backend/MeetingRoomBooking.Api --launch-profile https`. Swagger UI is available at `https://localhost:7046/swagger` in Development. The API creates and seeds its local SQLite database on first start. Trust the local ASP.NET Core HTTPS development certificate with `dotnet dev-certs https --trust` if your browser reports a certificate error.
 
-The API reads permitted browser origins from `Cors:AllowedOrigins` in application configuration. Override this setting with the deployed frontend origin when hosting the frontend separately. The Angular development build uses `https://localhost:7046/api` as its API base URL. The production build uses the relative `/api` path; deploy the API behind that path, or set the production URL in `frontend/src/environments/environment.ts` and rebuild the frontend. Future HTTP services should append paths such as `/rooms` and `/bookings`. Angular environment values are included in the browser bundle, so do not put secrets there.
+In a second terminal, run `npm ci` and `npm start` from `frontend`. MeetingHub serves at `http://localhost:4200`. The Angular app requires the API to be running for its rooms and schedules. Build with `npm run build -- --configuration production`; run the frontend tests with `npm test -- --watch=false --browsers=ChromeHeadless` (Chrome must be installed). Run backend tests with `dotnet test backend/MeetingRoomBooking.sln`.
+
+The API reads permitted browser origins from `Cors:AllowedOrigins` in application configuration. Override this setting with the deployed frontend origin when hosting the frontend separately. The Angular development build uses `https://localhost:7046/api` as its API base URL. The production build uses the relative `/api` path; deploy the API behind that path, or set the production URL in `frontend/src/environments/environment.ts` and rebuild the frontend. Angular HTTP services append paths such as `/rooms` and `/bookings`. Angular environment values are included in the browser bundle, so do not put secrets there.
+
+## Frontend
+
+MeetingHub uses Angular standalone components, the router, strict TypeScript, reactive forms, and SCSS. The `/` route lists rooms from the API. `/rooms/:id` shows a room's daily schedule, open periods within working hours, and a booking form. The selected date defaults to the current date in Africa/Cairo; Previous, Next, and Today controls change the schedule date. The form validates inputs before sending a request, while the API remains authoritative for all booking rules and availability. A `409` conflict preserves entered values and refreshes the schedule. Cancellation requires confirmation and refreshes the schedule; a `404` cancellation response is shown as an already-cancelled booking.
+
+The frontend keeps API calls in `core/services`, request and response types in `core/models`, pages in `features/rooms`, and booking UI in `features/bookings`. It uses the existing `API_BASE_URL` injection token so components contain no endpoint URLs. Cairo date and time conversion lives in `shared/validators/cairo-date-time.ts`. It uses the browser's `Intl` timezone data for `Africa/Cairo`, including daylight saving changes, rather than the browser's local timezone or a fixed UTC offset. The conversion utility adds no timezone package. Schedule dates and form times are Cairo local values; booking requests contain explicit UTC `Z` timestamps, and responses are displayed in Cairo time. Browser timezone data should be kept current when Cairo rules change.
+
+Open-period chips are advisory and are calculated from the loaded daily schedule. Another user may book a slot before submission, so the API's overlap check and `409` response remain decisive. The UI has loading, empty, retry, success, validation, and error states. It does not offer booking editing or authentication.
+
+Screenshots from a local browser verification run: [rooms](docs/screenshots/rooms.png), [schedule](docs/screenshots/schedule.png), and [mobile schedule](docs/screenshots/mobile-schedule.png). The example bookings in the screenshots were created in an isolated test database.
 
 ## Database and time
 
