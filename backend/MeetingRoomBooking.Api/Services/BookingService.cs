@@ -51,9 +51,12 @@ public class BookingService(
     }
 
     public async Task<BookingResponseDto> CreateBookingAsync(
-        CreateBookingRequestDto request, CancellationToken cancellationToken)
+        CreateBookingRequestDto? request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
+        if (request is null)
+        {
+            throw new ArgumentException("A booking request body is required.");
+        }
 
         if (request.RoomId <= 0)
         {

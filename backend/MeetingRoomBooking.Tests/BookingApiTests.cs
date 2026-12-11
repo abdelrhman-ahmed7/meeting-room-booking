@@ -235,6 +235,18 @@ public class BookingApiTests
     }
 
     [Fact]
+    public async Task MissingBodyAndContentType_ReturnsBadRequest()
+    {
+        using var factory = new BookingApiFixture();
+        using var client = factory.CreateHttpsClient();
+
+        var response = await client.PostAsync("/api/bookings", null);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("body is required", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task ConcurrentOverlappingRequests_OnlyOneSucceeds()
     {
         using var factory = new BookingApiFixture();

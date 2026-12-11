@@ -1,6 +1,7 @@
 using MeetingRoomBooking.Api.DTOs;
 using MeetingRoomBooking.Api.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace MeetingRoomBooking.Api.Controllers;
 
@@ -14,7 +15,8 @@ public class BookingsController(IBookingService bookingService) : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<BookingResponseDto>> CreateBooking(
-        [FromBody] CreateBookingRequestDto request, CancellationToken cancellationToken)
+        [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] CreateBookingRequestDto? request,
+        CancellationToken cancellationToken)
     {
         var booking = await bookingService.CreateBookingAsync(request, cancellationToken);
         return StatusCode(StatusCodes.Status201Created, booking);

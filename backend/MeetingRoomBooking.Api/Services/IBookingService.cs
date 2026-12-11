@@ -8,7 +8,7 @@ public interface IBookingService
         int roomId, string? date, CancellationToken cancellationToken);
 
     Task<BookingResponseDto> CreateBookingAsync(
-        CreateBookingRequestDto request, CancellationToken cancellationToken);
+        CreateBookingRequestDto? request, CancellationToken cancellationToken);
 
     Task DeleteBookingAsync(int id, CancellationToken cancellationToken);
 }
