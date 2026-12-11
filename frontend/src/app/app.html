@@ -6,7 +6,10 @@
       <small>Room booking made simple</small>
     </span>
   </a>
-  <span class="header-note">DigitalHub Technical Assessment</span>
+  <nav class="site-nav" aria-label="Main navigation">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Rooms</a>
+    <a routerLink="/rooms/available" routerLinkActive="active">Find available rooms</a>
+  </nav>
 </header>
 
 <router-outlet />

@@ -1,0 +1,120 @@
+<main class="available-page">
+  <section class="hero">
+    <div>
+      <span class="eyebrow">Find your space</span>
+      <h1>Find available rooms</h1>
+      <p>Choose a Cairo meeting time and the space your team needs.</p>
+    </div>
+    <a routerLink="/">All rooms</a>
+  </section>
+
+  <section class="search-panel" aria-labelledby="search-heading">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">Search</span>
+        <h2 id="search-heading">When is your meeting?</h2>
+      </div>
+      <span class="timezone-pill">Africa/Cairo time</span>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="search()" novalidate>
+      <div class="field-grid">
+        <div class="field">
+          <label for="search-date">Meeting date</label>
+          <input id="search-date" type="date" formControlName="date" />
+          @if (form.controls.date.touched && form.controls.date.invalid) {
+            <small class="field-error">Choose a meeting date.</small>
+          }
+        </div>
+        <div class="field">
+          <label for="search-start">Start time</label>
+          <input id="search-start" type="time" formControlName="startTime" min="08:00" max="20:00" />
+          @if (form.controls.startTime.touched && form.controls.startTime.invalid) {
+            <small class="field-error">Choose a start time.</small>
+          }
+        </div>
+        <div class="field">
+          <label for="search-end">End time</label>
+          <input id="search-end" type="time" formControlName="endTime" min="08:00" max="20:00" />
+          @if (form.controls.endTime.touched && form.controls.endTime.invalid) {
+            <small class="field-error">Choose an end time.</small>
+          }
+        </div>
+        <div class="field">
+          <label for="search-capacity">Minimum capacity</label>
+          <input id="search-capacity" type="number" min="1" step="1" formControlName="minCapacity" />
+          @if (form.controls.minCapacity.touched && form.controls.minCapacity.invalid) {
+            <small class="field-error">Enter a positive whole number.</small>
+          }
+        </div>
+      </div>
+
+      @if (form.touched && form.hasError('endNotAfterStart')) {
+        <small class="field-error">End time must be after start time.</small>
+      }
+      @if (form.touched && form.hasError('outsideWorkingHours')) {
+        <small class="field-error">Choose times between 08:00 and 20:00 Cairo time.</small>
+      }
+      @if (form.touched && form.hasError('durationTooLong')) {
+        <small class="field-error">Searches can cover up to four hours.</small>
+      }
+      @if (form.touched && form.hasError('invalidTime')) {
+        <small class="field-error">Enter valid start and end times.</small>
+      }
+
+      <div class="form-actions">
+        <p>Working hours: 08:00–20:00 · Up to 4 hours</p>
+        <button type="submit" [disabled]="loading()">
+          {{ loading() ? 'Searching…' : 'Find rooms' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="results-section" aria-labelledby="results-heading">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">Results</span>
+        <h2 id="results-heading">Available spaces</h2>
+      </div>
+      @if (searched()) {
+        <span class="result-count">{{ rooms().length }} {{ rooms().length === 1 ? 'room' : 'rooms' }}</span>
+      }
+    </div>
+
+    @if (error(); as message) {
+      <app-status-banner kind="error" [message]="message" />
+      <button class="retry-button" type="button" (click)="search()">Try again</button>
+    } @else if (loading()) {
+      <p class="state-panel" role="status">Searching for available rooms…</p>
+    } @else if (searched() && rooms().length === 0) {
+      <div class="state-panel">
+        <h3>No rooms match this search</h3>
+        <p>Try another time or a smaller minimum capacity.</p>
+      </div>
+    } @else if (selection(); as chosen) {
+      <div class="room-grid">
+        @for (room of rooms(); track room.id) {
+          <article class="room-card">
+            <div class="room-icon" aria-hidden="true">▦</div>
+            <h3>{{ room.name }}</h3>
+            <div class="room-meta">
+              <span>Floor {{ room.floor }}</span>
+              <span>Up to {{ room.capacity }} people</span>
+            </div>
+            <a class="book-link" [routerLink]="['/rooms', room.id]"
+              [queryParams]="{ date: chosen.date, startTime: chosen.startTime, endTime: chosen.endTime, booking: '1' }"
+              [attr.aria-label]="'Book ' + room.name + ' for the selected time'">
+              Book this room <span aria-hidden="true">→</span>
+            </a>
+          </article>
+        }
+      </div>
+    } @else {
+      <p class="state-panel">Set a date, time, and capacity to find a room.</p>
+    }
+    @if (searched()) {
+      <p class="availability-note">Results are current at search time. A room is reserved only after booking creation succeeds.</p>
+    }
+  </section>
+</main>

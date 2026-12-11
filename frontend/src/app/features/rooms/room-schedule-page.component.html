@@ -78,6 +78,7 @@
           <app-booking-form
             [room]="selectedRoom"
             [date]="selectedDate()"
+            [prefill]="prefill()"
             (created)="bookingCreated()"
             (conflict)="bookingConflict()"
             (dismissed)="showBookingForm.set(false)"

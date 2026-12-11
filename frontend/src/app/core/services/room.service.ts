@@ -1,4 +1,5 @@
 import { HttpClient } from '@angular/common/http';
+import { HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
@@ -12,5 +13,13 @@ export class RoomService {
 
   getRooms(): Observable<Room[]> {
     return this.http.get<Room[]>(`${this.apiBaseUrl}/rooms`);
+  }
+
+  getAvailableRooms(startTime: string, endTime: string, minCapacity: number): Observable<Room[]> {
+    const params = new HttpParams()
+      .set('startTime', startTime)
+      .set('endTime', endTime)
+      .set('minCapacity', minCapacity);
+    return this.http.get<Room[]>(`${this.apiBaseUrl}/rooms/available`, { params });
   }
 }

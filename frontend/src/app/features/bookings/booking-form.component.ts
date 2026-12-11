@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, input, output, signal } from '@angular/core';
+import { Component, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 
@@ -17,11 +17,12 @@ import { cairoLocalToUtc } from '../../shared/validators/cairo-date-time';
   templateUrl: './booking-form.component.html',
   styleUrl: './booking-form.component.scss'
 })
-export class BookingFormComponent {
+export class BookingFormComponent implements OnInit {
   private readonly bookingService = inject(BookingService);
 
   readonly room = input.required<Room>();
   readonly date = input.required<string>();
+  readonly prefill = input<{ startTime: string; endTime: string } | null>(null);
   readonly created = output<Booking>();
   readonly conflict = output<void>();
   readonly dismissed = output<void>();
@@ -49,6 +50,13 @@ export class BookingFormComponent {
     },
     { validators: bookingTimesValidator }
   );
+
+  ngOnInit(): void {
+    const prefill = this.prefill();
+    if (prefill) {
+      this.form.patchValue(prefill);
+    }
+  }
 
   async submit(): Promise<void> {
     this.error.set(null);

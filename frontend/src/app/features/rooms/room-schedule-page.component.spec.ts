@@ -12,6 +12,7 @@ import { RoomSchedulePageComponent } from './room-schedule-page.component';
 describe('RoomSchedulePageComponent', () => {
   let http: HttpTestingController;
   let routeParameters: BehaviorSubject<ParamMap>;
+  let queryParameters: BehaviorSubject<ParamMap>;
   const rooms: Room[] = [
     { id: 1, name: 'Meeting Room A', capacity: 4, floor: 1 },
     { id: 2, name: 'Meeting Room B', capacity: 6, floor: 1 }
@@ -24,11 +25,14 @@ describe('RoomSchedulePageComponent', () => {
 
   beforeEach(() => {
     routeParameters = new BehaviorSubject<ParamMap>(convertToParamMap({ id: '1' }));
+    queryParameters = new BehaviorSubject<ParamMap>(convertToParamMap({}));
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
         { provide: API_BASE_URL, useValue: '/api' },
-        { provide: ActivatedRoute, useValue: { paramMap: routeParameters.asObservable() } }
+        { provide: ActivatedRoute, useValue: {
+          paramMap: routeParameters.asObservable(), queryParamMap: queryParameters.asObservable()
+        } }
       ]
     });
     http = TestBed.inject(HttpTestingController);
@@ -50,6 +54,27 @@ describe('RoomSchedulePageComponent', () => {
     expect(fixture.componentInstance.room()?.name).toBe('Meeting Room A');
     expect(fixture.nativeElement.textContent).toContain('Planning meeting');
     expect(fixture.componentInstance.openPeriods().length).toBeGreaterThan(0);
+  });
+
+  it('preserves search date and opens the booking form with selected times', async () => {
+    queryParameters.next(convertToParamMap({
+      date: '2030-06-15', startTime: '10:00', endTime: '11:00', booking: '1'
+    }));
+    const fixture = TestBed.createComponent(RoomSchedulePageComponent);
+    fixture.detectChanges();
+    http.expectOne('/api/rooms').flush(rooms);
+    await Promise.resolve();
+    const schedule = http.expectOne((item) => item.url === '/api/rooms/1/bookings');
+    expect(schedule.request.params.get('date')).toBe('2030-06-15');
+    schedule.flush([]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.selectedDate()).toBe('2030-06-15');
+    expect(fixture.componentInstance.showBookingForm()).toBeTrue();
+    expect((fixture.nativeElement.querySelector('#start-time') as HTMLInputElement).value).toBe('10:00');
+    expect((fixture.nativeElement.querySelector('#end-time') as HTMLInputElement).value).toBe('11:00');
+    expect((fixture.nativeElement.querySelector('#booking-title') as HTMLInputElement).value).toBe('');
   });
 
   it('ignores stale schedule responses after changing dates and rooms', async () => {

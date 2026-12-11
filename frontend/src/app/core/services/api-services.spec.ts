@@ -52,6 +52,22 @@ describe('API services', () => {
     expect(received).toEqual([]);
   });
 
+  it('searches available rooms with explicit UTC timestamps and minimum capacity', () => {
+    const rooms: Room[] = [{ id: 2, name: 'Meeting Room B', capacity: 6, floor: 1 }];
+    let received: Room[] | undefined;
+
+    roomService.getAvailableRooms('2030-06-15T07:00:00.000Z',
+      '2030-06-15T08:00:00.000Z', 6).subscribe((result) => (received = result));
+    const request = http.expectOne((item) =>
+      item.url === 'https://localhost:7046/api/rooms/available');
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.get('startTime')).toBe('2030-06-15T07:00:00.000Z');
+    expect(request.request.params.get('endTime')).toBe('2030-06-15T08:00:00.000Z');
+    expect(request.request.params.get('minCapacity')).toBe('6');
+    request.flush(rooms);
+    expect(received).toEqual(rooms);
+  });
+
   it('creates and cancels a booking through the API', () => {
     const payload: CreateBookingRequest = {
       roomId: 1,

@@ -10,7 +10,7 @@ import { Room } from '../../core/models/room.model';
 import { BookingService } from '../../core/services/booking.service';
 import { RoomService } from '../../core/services/room.service';
 import { StatusBannerComponent } from '../../shared/components/status-banner.component';
-import { cairoToday, shiftCairoDate } from '../../shared/validators/cairo-date-time';
+import { cairoLocalToUtc, cairoToday, shiftCairoDate } from '../../shared/validators/cairo-date-time';
 import { availablePeriods } from '../bookings/available-periods';
 import { BookingFormComponent } from '../bookings/booking-form.component';
 import { BookingListComponent } from '../bookings/booking-list.component';
@@ -38,6 +38,7 @@ export class RoomSchedulePageComponent implements OnInit {
   readonly scheduleLoading = signal(false);
   readonly deletingId = signal<number | null>(null);
   readonly showBookingForm = signal(false);
+  readonly prefill = signal<{ startTime: string; endTime: string } | null>(null);
   readonly roomsError = signal<string | null>(null);
   readonly routeError = signal<string | null>(null);
   readonly scheduleError = signal<string | null>(null);
@@ -53,9 +54,27 @@ export class RoomSchedulePageComponent implements OnInit {
       this.bookings.set([]);
       this.scheduleLoading.set(false);
       this.showBookingForm.set(false);
+      this.prefill.set(null);
       this.feedback.set(null);
       if (!this.roomsLoading() && !this.roomsError()) {
         this.resolveRoom();
+      }
+    });
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((parameters) => {
+      const date = parameters.get('date');
+      const startTime = parameters.get('startTime');
+      const endTime = parameters.get('endTime');
+      if (parameters.get('booking') !== '1' || !date || !startTime || !endTime ||
+          !cairoLocalToUtc(date, startTime) || !cairoLocalToUtc(date, endTime)) {
+        this.prefill.set(null);
+        return;
+      }
+
+      this.selectedDate.set(date);
+      this.prefill.set({ startTime, endTime });
+      this.showBookingForm.set(true);
+      if (!this.roomsLoading() && this.room()) {
+        void this.loadBookings();
       }
     });
     void this.loadRooms();
@@ -110,6 +129,7 @@ export class RoomSchedulePageComponent implements OnInit {
     this.selectedDate.set(date);
     this.feedback.set(null);
     this.showBookingForm.set(false);
+    this.prefill.set(null);
     void this.loadBookings();
   }
 
@@ -144,6 +164,7 @@ export class RoomSchedulePageComponent implements OnInit {
 
   bookingCreated(): void {
     this.showBookingForm.set(false);
+    this.prefill.set(null);
     this.feedback.set({ kind: 'success', message: 'Booking created successfully.' });
     void this.loadBookings();
   }

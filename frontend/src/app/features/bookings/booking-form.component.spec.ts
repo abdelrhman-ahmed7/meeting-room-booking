@@ -60,6 +60,18 @@ describe('BookingFormComponent', () => {
     expect(component.form.controls.title.value).toBe('');
   });
 
+  it('prefills only the selected search times', () => {
+    const fixture = TestBed.createComponent(BookingFormComponent);
+    fixture.componentRef.setInput('room', room);
+    fixture.componentRef.setInput('date', '2030-06-15');
+    fixture.componentRef.setInput('prefill', { startTime: '13:15', endTime: '14:30' });
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.form.getRawValue()).toEqual({
+      title: '', bookedBy: '', startTime: '13:15', endTime: '14:30'
+    });
+  });
+
   it('blocks blank text and bookings over four hours before requesting the API', async () => {
     const fixture = TestBed.createComponent(BookingFormComponent);
     fixture.componentRef.setInput('room', room);
