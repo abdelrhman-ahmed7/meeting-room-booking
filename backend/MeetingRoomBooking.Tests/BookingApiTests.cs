@@ -298,6 +298,24 @@ public class BookingApiTests
         Assert.DoesNotContain("Sensitive internal test message", body);
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task UnexpectedArgumentOrKeyNotFoundException_DoesNotExposeDetails(int minCapacity)
+    {
+        using var factory = new BookingApiFixture(throwOnRoomRead: true);
+        using var client = factory.CreateHttpsClient();
+
+        var response = await client.GetAsync(
+            "/api/rooms/available?startTime=2030-06-15T07%3A00%3A00Z" +
+            $"&endTime=2030-06-15T08%3A00%3A00Z&minCapacity={minCapacity}");
+        var body = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        Assert.Contains("An unexpected error occurred", body);
+        Assert.DoesNotContain("Sensitive internal test message", body);
+    }
+
     [Fact]
     public async Task SwaggerAndCors_AreAvailableInDevelopment()
     {

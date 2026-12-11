@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using MeetingRoomBooking.Api.Exceptions;
 
 namespace MeetingRoomBooking.Api.Services;
 
@@ -17,30 +18,30 @@ internal static class BookingTimeRules
 
         if (endUtc <= startUtc)
         {
-            throw new ArgumentException("EndTime must be greater than StartTime.");
+            throw new RequestValidationException("EndTime must be greater than StartTime.");
         }
 
         if (startUtc < timeProvider.GetUtcNow().UtcDateTime)
         {
-            throw new ArgumentException("StartTime must not be in the past.");
+            throw new RequestValidationException("StartTime must not be in the past.");
         }
 
         var localStart = businessTimeZone.ToLocal(startUtc);
         var localEnd = businessTimeZone.ToLocal(endUtc);
         if (localStart.Date != localEnd.Date)
         {
-            throw new ArgumentException("StartTime and EndTime must be on the same Africa/Cairo calendar day.");
+            throw new RequestValidationException("StartTime and EndTime must be on the same Africa/Cairo calendar day.");
         }
 
         if (localStart.TimeOfDay < TimeSpan.FromHours(8) ||
             localEnd.TimeOfDay > TimeSpan.FromHours(20))
         {
-            throw new ArgumentException("Bookings must be between 08:00 and 20:00 Africa/Cairo time.");
+            throw new RequestValidationException("Bookings must be between 08:00 and 20:00 Africa/Cairo time.");
         }
 
         if (endUtc - startUtc > TimeSpan.FromHours(4))
         {
-            throw new ArgumentException("A booking cannot exceed four hours.");
+            throw new RequestValidationException("A booking cannot exceed four hours.");
         }
 
         return (startUtc, endUtc);
@@ -54,7 +55,7 @@ internal static class BookingTimeRules
             !DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture,
                 DateTimeStyles.None, out var timestamp))
         {
-            throw new ArgumentException($"{field} must be an ISO 8601 timestamp with Z or an explicit UTC offset.");
+            throw new RequestValidationException($"{field} must be an ISO 8601 timestamp with Z or an explicit UTC offset.");
         }
 
         return timestamp.UtcDateTime;

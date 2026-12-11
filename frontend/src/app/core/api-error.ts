@@ -6,7 +6,7 @@ export function apiErrorMessage(error: unknown): string {
   }
 
   if (error.status === 0) {
-    return 'The API is unavailable. Start the backend and trust its local HTTPS certificate.';
+    return 'The API is unavailable. Check your connection and try again.';
   }
 
   const problem = error.error as {

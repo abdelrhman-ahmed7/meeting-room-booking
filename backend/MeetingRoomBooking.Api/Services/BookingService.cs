@@ -18,20 +18,20 @@ public class BookingService(
     {
         if (roomId <= 0)
         {
-            throw new ArgumentException("RoomId must be greater than zero.");
+            throw new RequestValidationException("RoomId must be greater than zero.");
         }
 
         if (string.IsNullOrWhiteSpace(date) ||
             !DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture,
                 DateTimeStyles.None, out var businessDate) || businessDate == DateOnly.MaxValue)
         {
-            throw new ArgumentException("Date must use yyyy-MM-dd format.");
+            throw new RequestValidationException("Date must use yyyy-MM-dd format.");
         }
 
         if (!await dbContext.Rooms.AsNoTracking()
                 .AnyAsync(room => room.Id == roomId, cancellationToken))
         {
-            throw new KeyNotFoundException($"Room {roomId} was not found.");
+            throw new ResourceNotFoundException($"Room {roomId} was not found.");
         }
 
         var (startUtc, endUtc) = businessTimeZone.GetUtcDayRange(businessDate);
@@ -51,12 +51,12 @@ public class BookingService(
     {
         if (request is null)
         {
-            throw new ArgumentException("A booking request body is required.");
+            throw new RequestValidationException("A booking request body is required.");
         }
 
         if (request.RoomId <= 0)
         {
-            throw new ArgumentException("RoomId must be greater than zero.");
+            throw new RequestValidationException("RoomId must be greater than zero.");
         }
 
         var title = ValidateText(request.Title, "Title", 200);
@@ -72,7 +72,7 @@ public class BookingService(
             if (!await dbContext.Rooms.AsNoTracking()
                     .AnyAsync(room => room.Id == request.RoomId, cancellationToken))
             {
-                throw new KeyNotFoundException($"Room {request.RoomId} was not found.");
+                throw new ResourceNotFoundException($"Room {request.RoomId} was not found.");
             }
 
             var overlaps = await dbContext.Bookings.AsNoTracking()
@@ -109,7 +109,7 @@ public class BookingService(
     {
         if (id <= 0)
         {
-            throw new ArgumentException("Booking id must be greater than zero.");
+            throw new RequestValidationException("Booking id must be greater than zero.");
         }
 
         await bookingWriteLock.WaitAsync(cancellationToken);
@@ -118,7 +118,7 @@ public class BookingService(
             var booking = await dbContext.Bookings.FindAsync([id], cancellationToken);
             if (booking is null)
             {
-                throw new KeyNotFoundException($"Booking {id} was not found.");
+                throw new ResourceNotFoundException($"Booking {id} was not found.");
             }
 
             dbContext.Bookings.Remove(booking);
@@ -134,13 +134,13 @@ public class BookingService(
     {
         if (string.IsNullOrWhiteSpace(value))
         {
-            throw new ArgumentException($"{field} is required.");
+            throw new RequestValidationException($"{field} is required.");
         }
 
         var trimmed = value.Trim();
         if (trimmed.Length > maximumLength)
         {
-            throw new ArgumentException($"{field} cannot exceed {maximumLength} characters.");
+            throw new RequestValidationException($"{field} cannot exceed {maximumLength} characters.");
         }
 
         return trimmed;

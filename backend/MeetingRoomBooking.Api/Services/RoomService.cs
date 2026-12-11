@@ -1,5 +1,6 @@
 using MeetingRoomBooking.Api.Data;
 using MeetingRoomBooking.Api.DTOs;
+using MeetingRoomBooking.Api.Exceptions;
 using Microsoft.EntityFrameworkCore;
 
 namespace MeetingRoomBooking.Api.Services;
@@ -23,7 +24,7 @@ public class RoomService(
     {
         if (minCapacity is null or <= 0)
         {
-            throw new ArgumentException("MinCapacity must be a positive integer.");
+            throw new RequestValidationException("MinCapacity must be a positive integer.");
         }
 
         var (startUtc, endUtc) = BookingTimeRules.ParseAndValidate(

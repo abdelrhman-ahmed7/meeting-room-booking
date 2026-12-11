@@ -9,8 +9,8 @@ public class BusinessExceptionHandler : IExceptionHandler
     {
         var (status, title) = exception switch
         {
-            ArgumentException => (StatusCodes.Status400BadRequest, "Invalid request"),
-            KeyNotFoundException => (StatusCodes.Status404NotFound, "Not found"),
+            RequestValidationException => (StatusCodes.Status400BadRequest, "Invalid request"),
+            ResourceNotFoundException => (StatusCodes.Status404NotFound, "Not found"),
             BookingConflictException => (StatusCodes.Status409Conflict, "Booking conflict"),
             _ => (0, string.Empty)
         };

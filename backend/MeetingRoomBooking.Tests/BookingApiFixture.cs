@@ -84,6 +84,8 @@ public sealed class BookingApiFixture : WebApplicationFactory<Program>
         public Task<IReadOnlyList<RoomResponseDto>> GetAvailableRoomsAsync(
             string? startTime, string? endTime, int? minCapacity,
             CancellationToken cancellationToken) =>
-            throw new InvalidOperationException("Sensitive internal test message");
+            minCapacity == 1
+                ? throw new ArgumentException("Sensitive internal test message")
+                : throw new KeyNotFoundException("Sensitive internal test message");
     }
 }
