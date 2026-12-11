@@ -1,0 +1,53 @@
+# .NET build and test output
+**/bin/
+**/obj/
+**/TestResults/
+**/coverage/
+**/publish/
+*.user
+*.suo
+
+# Angular and Node output
+**/node_modules/
+**/dist/
+**/tmp/
+**/out-tsc/
+**/bazel-out/
+**/.angular/
+**/.sass-cache/
+**/.history/
+*.tsbuildinfo
+npm-debug.log*
+yarn-error.log*
+
+# IDE and operating system files
+.vs/
+.vscode/
+.idea/
+.project
+.classpath
+.c9/
+.settings/
+*.sublime-workspace
+.DS_Store
+Thumbs.db
+
+# Generated SQLite databases
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+**/appsettings.Local.json
+**/appsettings.Development.json
+**/appsettings.*.local.json
+**/secrets.json
+*.pfx
+*.key
+*.pem
