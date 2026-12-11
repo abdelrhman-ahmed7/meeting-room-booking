@@ -55,6 +55,6 @@ p { margin: 0.35rem 0 0; font-size: 0.86rem; line-height: 1.5; }
 .cancel-button:hover:not(:disabled) { background: #fff3f0; }
 .cancel-button:disabled { opacity: 0.55; cursor: wait; }
 @media (max-width: 540px) {
-  .booking-item { flex-wrap: wrap; }
-  .cancel-button { margin-left: 5.25rem; }
+  .booking-item { display: grid; grid-template-columns: 4.25rem minmax(0, 1fr); align-items: start; }
+  .cancel-button { grid-column: 2; justify-self: start; }
 }
