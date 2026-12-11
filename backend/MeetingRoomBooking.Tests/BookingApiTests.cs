@@ -221,7 +221,7 @@ public class BookingApiTests
     }
 
     [Fact]
-    public async Task MissingJsonBody_ReturnsValidationProblem()
+    public async Task MissingJsonBody_ReturnsProblemDetails()
     {
         using var factory = new BookingApiFixture();
         using var client = factory.CreateHttpsClient();
@@ -231,7 +231,7 @@ public class BookingApiTests
         var body = await response.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Contains("errors", body);
+        Assert.Contains("body is required", body);
     }
 
     [Fact]
