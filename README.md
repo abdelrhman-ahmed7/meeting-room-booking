@@ -1,6 +1,8 @@
 # Meeting Room Booking System
 
-A full stack meeting room booking system built with ASP.NET Core Web API (.NET 9), Entity Framework Core 9, SQLite, and Angular 20.
+A full stack meeting room booking system built with ASP.NET Core Web API (.NET 9), Entity Framework Core 9, SQLite, and Angular 21.2.27.
+
+Angular 21 is the current officially supported LTS release. It replaces Angular 20.3.4, which has reached the end of support. The frontend uses Angular CLI 21.2.33 and keeps all Angular framework packages on 21.2.27.
 
 The `backend` directory contains the API and xUnit tests. The `frontend` directory contains the Angular application.
 
