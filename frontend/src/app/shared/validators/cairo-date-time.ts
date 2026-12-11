@@ -48,6 +48,12 @@ export function cairoTime(utcTimestamp: string): string {
   return timeFormatter.format(new Date(utcTimestamp));
 }
 
+export function shiftCairoDate(date: string, days: number): string {
+  const result = new Date(`${date}T12:00:00Z`);
+  result.setUTCDate(result.getUTCDate() + days);
+  return result.toISOString().slice(0, 10);
+}
+
 export function cairoLocalToUtc(date: string, time: string): string | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) {
     return null;

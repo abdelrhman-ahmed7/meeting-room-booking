@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, input, output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
@@ -22,6 +23,8 @@ export class BookingFormComponent {
   readonly room = input.required<Room>();
   readonly date = input.required<string>();
   readonly created = output<Booking>();
+  readonly conflict = output<void>();
+  readonly dismissed = output<void>();
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
 
@@ -78,7 +81,12 @@ export class BookingFormComponent {
       this.created.emit(booking);
       this.form.reset({ title: '', bookedBy: '', startTime: '09:00', endTime: '10:00' });
     } catch (error) {
-      this.error.set(apiErrorMessage(error));
+      if (error instanceof HttpErrorResponse && error.status === 409) {
+        this.error.set('This time slot is no longer available. Review the refreshed schedule and choose another time.');
+        this.conflict.emit();
+      } else {
+        this.error.set(apiErrorMessage(error));
+      }
     } finally {
       this.saving.set(false);
     }

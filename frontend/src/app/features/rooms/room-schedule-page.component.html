@@ -1,0 +1,96 @@
+<main class="schedule-page">
+  <a class="back-link" routerLink="/">← All rooms</a>
+
+  @if (roomsError(); as message) {
+    <app-status-banner kind="error" [message]="message" />
+    <button class="retry-button" type="button" (click)="loadRooms()">Try again</button>
+  } @else if (roomsLoading()) {
+    <p class="loading-state" role="status">Loading room…</p>
+  } @else if (routeError(); as message) {
+    <app-status-banner kind="error" [message]="message" />
+    <p class="return-hint">Use the All rooms link to choose an available room.</p>
+  } @else if (room(); as selectedRoom) {
+    <section class="room-hero">
+      <div>
+        <span class="eyebrow">Room schedule</span>
+        <h1>{{ selectedRoom.name }}</h1>
+        <p>Floor {{ selectedRoom.floor }} <span aria-hidden="true">·</span>
+          Space for {{ selectedRoom.capacity }} people</p>
+      </div>
+      <button class="new-booking-button" type="button" (click)="showBookingForm.set(true)">
+        New booking <span aria-hidden="true">→</span>
+      </button>
+    </section>
+
+    <div class="schedule-grid">
+      <section class="panel schedule-panel" aria-labelledby="schedule-heading">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">Daily view</span>
+            <h2 id="schedule-heading">Bookings</h2>
+          </div>
+          <span class="timezone-pill">Africa/Cairo time</span>
+        </div>
+
+        <div class="date-controls">
+          <button type="button" aria-label="Previous day" (click)="previousDay()">←</button>
+          <label>
+            <span>Date</span>
+            <input type="date" [value]="selectedDate()" (change)="changeDate($event)" />
+          </label>
+          <button type="button" aria-label="Next day" (click)="nextDay()">→</button>
+          <button type="button" class="today-button" (click)="today()">Today</button>
+        </div>
+
+        @if (feedback(); as notice) {
+          <app-status-banner [kind]="notice.kind" [message]="notice.message" />
+        }
+        @if (scheduleError(); as message) {
+          <app-status-banner kind="error" [message]="message" />
+          <button class="retry-button" type="button" (click)="loadBookings()">Reload schedule</button>
+        } @else if (scheduleLoading()) {
+          <p class="loading-state" role="status">Loading schedule…</p>
+        } @else {
+          <app-booking-list
+            [bookings]="bookings()"
+            [deletingId]="deletingId()"
+            (cancel)="cancelBooking($event)"
+          />
+
+          <div class="availability">
+            <h3>Open periods</h3>
+            @if (openPeriods().length === 0) {
+              <p>No open time remains between 08:00 and 20:00.</p>
+            } @else {
+              <ul>
+                @for (period of openPeriods(); track period.start) {
+                  <li>{{ period.start }}–{{ period.end }}</li>
+                }
+              </ul>
+            }
+            <p>Availability is confirmed when you create a booking.</p>
+          </div>
+        }
+      </section>
+
+      <aside class="panel booking-panel">
+        @if (showBookingForm()) {
+          <app-booking-form
+            [room]="selectedRoom"
+            [date]="selectedDate()"
+            (created)="bookingCreated()"
+            (conflict)="bookingConflict()"
+            (dismissed)="showBookingForm.set(false)"
+          />
+        } @else {
+          <div class="booking-prompt">
+            <span class="eyebrow">New reservation</span>
+            <h2>Make space for your meeting</h2>
+            <p>Choose a time from the schedule and reserve this room. Working hours are 08:00–20:00.</p>
+            <button type="button" (click)="showBookingForm.set(true)">New booking →</button>
+          </div>
+        }
+      </aside>
+    </div>
+  }
+</main>

@@ -1,0 +1,13 @@
+.site-header, .site-footer { width: min(1440px, calc(100% - 4rem)); margin-inline: auto; }
+.site-header { display: flex; align-items: center; justify-content: space-between; min-height: 84px; }
+.brand { display: flex; align-items: center; gap: 0.8rem; color: #183652; text-decoration: none; }
+.brand-mark { display: grid; place-items: center; width: 2.55rem; height: 2.55rem; border-radius: 10px; background: #2b6fab; color: #fff; font-size: 1.35rem; font-weight: 800; }
+.brand-copy strong, .brand-copy small { display: block; }
+.brand-copy strong { font-size: 1rem; letter-spacing: -0.02em; }
+.brand-copy small { margin-top: 0.12rem; color: #8191a0; font-size: 0.72rem; }
+.header-note { color: #8191a0; font-size: 0.76rem; font-weight: 600; }
+.site-footer { display: flex; justify-content: space-between; padding-block: 2.2rem; color: #95a1ac; font-size: 0.73rem; }
+@media (max-width: 700px) {
+  .site-header, .site-footer { width: min(calc(100% - 2rem), 500px); }
+  .header-note { display: none; }
+}

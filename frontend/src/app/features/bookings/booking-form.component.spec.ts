@@ -77,12 +77,14 @@ describe('BookingFormComponent', () => {
     http.expectNone('/api/bookings');
   });
 
-  it('shows the API conflict detail', async () => {
+  it('preserves values and requests a schedule refresh on conflict', async () => {
     const fixture = TestBed.createComponent(BookingFormComponent);
     fixture.componentRef.setInput('room', room);
     fixture.componentRef.setInput('date', '2030-06-15');
     fixture.detectChanges();
     const component = fixture.componentInstance;
+    const conflict = jasmine.createSpy('conflict');
+    component.conflict.subscribe(conflict);
     component.form.setValue({
       title: 'Planning meeting', bookedBy: 'Alex', startTime: '10:00', endTime: '11:00'
     });
@@ -95,7 +97,24 @@ describe('BookingFormComponent', () => {
     await submission;
     fixture.detectChanges();
 
-    expect(component.error()).toContain('already booked');
-    expect(fixture.nativeElement.textContent).toContain('already booked');
+    expect(component.error()).toContain('no longer available');
+    expect(fixture.nativeElement.textContent).toContain('no longer available');
+    expect(component.form.controls.title.value).toBe('Planning meeting');
+    expect(conflict).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects a past start time before sending a request', async () => {
+    const fixture = TestBed.createComponent(BookingFormComponent);
+    fixture.componentRef.setInput('room', room);
+    fixture.componentRef.setInput('date', '2020-01-15');
+    fixture.detectChanges();
+    fixture.componentInstance.form.setValue({
+      title: 'Old meeting', bookedBy: 'Alex', startTime: '10:00', endTime: '11:00'
+    });
+
+    await fixture.componentInstance.submit();
+
+    expect(fixture.componentInstance.error()).toContain('past');
+    http.expectNone('/api/bookings');
   });
 });

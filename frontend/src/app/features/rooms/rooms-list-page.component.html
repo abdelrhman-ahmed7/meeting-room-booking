@@ -1,0 +1,47 @@
+<main class="rooms-list-page">
+  <section class="hero">
+    <span class="eyebrow">Welcome to MeetingHub</span>
+    <h1>Space for your next<br /><em>great idea.</em></h1>
+    <p>Find the right room, review its schedule, and book a meeting in just a few steps.</p>
+  </section>
+
+  <section class="rooms-section" aria-labelledby="rooms-heading">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">Explore spaces</span>
+        <h2 id="rooms-heading">Meeting rooms</h2>
+      </div>
+      <span class="room-count">{{ rooms().length }} rooms</span>
+    </div>
+
+    @if (error(); as message) {
+      <app-status-banner kind="error" [message]="message" />
+      <button class="retry-button" type="button" (click)="loadRooms()">Try again</button>
+    } @else if (loading()) {
+      <p class="loading-state" role="status">Loading rooms…</p>
+    } @else if (rooms().length === 0) {
+      <div class="empty-state">
+        <h3>No rooms available</h3>
+        <p>There are no meeting rooms to display right now.</p>
+      </div>
+    } @else {
+      <div class="room-grid">
+        @for (room of rooms(); track room.id) {
+          <article class="room-card">
+            <div class="room-icon" aria-hidden="true">▦</div>
+            <h3>{{ room.name }}</h3>
+            <p>Choose a time that fits your team.</p>
+            <div class="room-meta">
+              <span>Floor {{ room.floor }}</span>
+              <span>Up to {{ room.capacity }} people</span>
+            </div>
+            <a class="schedule-link" [routerLink]="['/rooms', room.id]"
+              [attr.aria-label]="'View schedule for ' + room.name">
+              View schedule <span aria-hidden="true">→</span>
+            </a>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</main>

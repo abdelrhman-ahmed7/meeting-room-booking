@@ -1,7 +1,7 @@
 import { FormControl, FormGroup } from '@angular/forms';
 
 import { bookingTimesValidator } from './booking-times.validator';
-import { cairoLocalToUtc, cairoToday } from './cairo-date-time';
+import { cairoLocalToUtc, cairoToday, shiftCairoDate } from './cairo-date-time';
 
 describe('Cairo booking time', () => {
   it('converts Cairo winter and summer times to UTC', () => {
@@ -11,6 +11,11 @@ describe('Cairo booking time', () => {
 
   it('uses Cairo rather than the browser timezone for today', () => {
     expect(cairoToday(new Date('2026-01-01T22:30:00Z'))).toBe('2026-01-02');
+  });
+
+  it('moves calendar dates across daylight saving changes without shifting the selected day', () => {
+    expect(shiftCairoDate('2026-04-24', 1)).toBe('2026-04-25');
+    expect(shiftCairoDate('2026-04-25', -1)).toBe('2026-04-24');
   });
 
   it('rejects invalid local values', () => {

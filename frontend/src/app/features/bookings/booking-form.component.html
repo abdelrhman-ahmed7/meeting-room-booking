@@ -1,4 +1,6 @@
 <div class="form-heading">
+  <button class="close-button" type="button" [disabled]="saving()"
+    aria-label="Close booking form" (click)="dismissed.emit()">✕</button>
   <span class="eyebrow">New reservation</span>
   <h2>Book this room</h2>
   <p>{{ room().name }} · {{ date() }} · Cairo time</p>
