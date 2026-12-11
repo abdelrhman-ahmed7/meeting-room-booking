@@ -3,3 +3,9 @@
 A full stack meeting room booking system built with ASP.NET Core Web API (.NET 9), Entity Framework Core 9, SQLite, and Angular 20.
 
 The `backend` directory contains the API and xUnit tests. The `frontend` directory contains the Angular application.
+
+## Local development
+
+Run the API with `dotnet run --project backend/MeetingRoomBooking.Api --launch-profile https`. Swagger UI is available at `https://localhost:7046/swagger` in Development. Run the Angular app from `frontend` with `npm start`; it serves `http://localhost:4200`.
+
+The API reads permitted browser origins from `Cors:AllowedOrigins` in application configuration. Override this setting with the deployed frontend origin when hosting the frontend separately. The Angular development build uses `https://localhost:7046/api` as its API base URL. The production build uses the relative `/api` path; deploy the API behind that path, or set the production URL in `frontend/src/environments/environment.ts` and rebuild the frontend. Future HTTP services should append paths such as `/rooms` and `/bookings`. Angular environment values are included in the browser bundle, so do not put secrets there.
