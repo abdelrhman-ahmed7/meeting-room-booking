@@ -1,0 +1,127 @@
+<div class="app-shell">
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <div>
+        <strong>Meeting Room Booking</strong>
+        <small>Workspace reservations</small>
+      </div>
+    </div>
+    <span class="header-note">DigitalHub Technical Assessment</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <span class="hero-eyebrow">Simple spaces. Better meetings.</span>
+        <h1>Find your room.<br /><em>Make it happen.</em></h1>
+        <p>Explore meeting spaces, view the daily schedule, and reserve a time that works.</p>
+      </div>
+      <div class="hero-stats" aria-label="Workspace summary">
+        <strong>{{ rooms().length }}</strong>
+        <span>rooms ready<br />to book</span>
+      </div>
+    </section>
+
+    <div class="section-intro">
+      <div>
+        <span class="section-eyebrow">Your workspace</span>
+        <h2>Plan your next meeting</h2>
+      </div>
+      <span class="timezone-pill">All times in Africa/Cairo</span>
+    </div>
+
+    <div class="dashboard-grid">
+      <aside class="panel rooms-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="section-eyebrow">Explore</span>
+            <h2>Meeting rooms</h2>
+          </div>
+          <span class="count-badge">{{ rooms().length }}</span>
+        </div>
+
+        @if (roomsError(); as message) {
+          <app-status-banner kind="error" [message]="message" />
+          <button class="retry-button" type="button" (click)="loadRooms()">Try again</button>
+        } @else if (roomsLoading()) {
+          <p class="loading-state" role="status">Loading rooms…</p>
+        } @else if (rooms().length === 0) {
+          <p class="loading-state">No rooms are available.</p>
+        } @else {
+          <div class="room-list" aria-label="Meeting rooms">
+            @for (room of rooms(); track room.id) {
+              <button
+                type="button"
+                class="room-card"
+                [class.active]="selectedRoomId() === room.id"
+                [attr.aria-pressed]="selectedRoomId() === room.id"
+                (click)="selectRoom(room)"
+              >
+                <span class="room-icon" aria-hidden="true">{{ room.id < 5 ? '▦' : '◫' }}</span>
+                <span class="room-copy">
+                  <strong>{{ room.name }}</strong>
+                  <small>Floor {{ room.floor }} <span aria-hidden="true">·</span> {{ room.capacity }} people</small>
+                </span>
+                <span class="room-arrow" aria-hidden="true">›</span>
+              </button>
+            }
+          </div>
+        }
+      </aside>
+
+      <section class="panel schedule-panel" aria-labelledby="schedule-heading">
+        <div class="panel-heading schedule-heading">
+          <div>
+            <span class="section-eyebrow">Schedule</span>
+            <h2 id="schedule-heading">{{ selectedRoom()?.name ?? 'Select a room' }}</h2>
+          </div>
+          <label class="date-picker">
+            <span>Date</span>
+            <input type="date" [value]="selectedDate()" (change)="changeDate($event)" />
+          </label>
+        </div>
+        <p class="schedule-caption">Bookings for {{ selectedDate() }} · Africa/Cairo time</p>
+
+        @if (feedback(); as notice) {
+          <app-status-banner [kind]="notice.kind" [message]="notice.message" />
+        }
+        @if (scheduleError(); as message) {
+          <app-status-banner kind="error" [message]="message" />
+          <button class="retry-button" type="button" (click)="loadBookings()">Reload schedule</button>
+        } @else if (scheduleLoading()) {
+          <p class="loading-state" role="status">Loading schedule…</p>
+        } @else if (selectedRoom()) {
+          <app-booking-list
+            [bookings]="bookings()"
+            [deletingId]="deletingId()"
+            (cancel)="cancelBooking($event)"
+          />
+        } @else {
+          <p class="loading-state">Choose a room to see its bookings.</p>
+        }
+      </section>
+
+      <aside class="panel booking-panel">
+        @if (selectedRoom(); as room) {
+          <app-booking-form
+            [room]="room"
+            [date]="selectedDate()"
+            (created)="bookingCreated()"
+          />
+        } @else {
+          <div class="form-placeholder">
+            <span class="section-eyebrow">New reservation</span>
+            <h2>Book a room</h2>
+            <p>Select a meeting room to start a reservation.</p>
+          </div>
+        }
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>Meeting Room Booking System</span>
+    <span>Make room for great ideas.</span>
+  </footer>
+</div>

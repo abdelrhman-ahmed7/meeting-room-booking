@@ -1,0 +1,31 @@
+@if (bookings().length === 0) {
+  <div class="empty-state">
+    <span class="empty-icon" aria-hidden="true">◌</span>
+    <h3>No bookings for this day</h3>
+    <p>The schedule is clear. Use the form to book a time in this room.</p>
+  </div>
+} @else {
+  <ol class="booking-list" aria-label="Daily bookings">
+    @for (booking of bookings(); track booking.id) {
+      <li class="booking-item">
+        <div class="time-block">
+          <strong>{{ cairoTime(booking.startTime) }}</strong>
+          <span>{{ cairoTime(booking.endTime) }}</span>
+        </div>
+        <div class="booking-details">
+          <h3>{{ booking.title }}</h3>
+          <p>Booked by {{ booking.bookedBy }}</p>
+        </div>
+        <button
+          type="button"
+          class="cancel-button"
+          [disabled]="deletingId() !== null"
+          [attr.aria-label]="'Cancel ' + booking.title"
+          (click)="cancel.emit(booking)"
+        >
+          {{ deletingId() === booking.id ? 'Cancelling…' : 'Cancel' }}
+        </button>
+      </li>
+    }
+  </ol>
+}

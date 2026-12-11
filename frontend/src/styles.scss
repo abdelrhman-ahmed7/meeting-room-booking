@@ -1,1 +1,12 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  font-family: 'Aptos', 'Segoe UI', Arial, sans-serif;
+  color: #18313c;
+  background: #f5f8f7;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+button, input { font-family: inherit; }
+button:focus-visible, input:focus-visible { outline: 3px solid #75c8b5; outline-offset: 2px; }

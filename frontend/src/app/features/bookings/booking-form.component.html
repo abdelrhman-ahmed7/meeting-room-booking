@@ -1,0 +1,65 @@
+<div class="form-heading">
+  <span class="eyebrow">New reservation</span>
+  <h2>Book this room</h2>
+  <p>{{ room().name }} · {{ date() }} · Cairo time</p>
+</div>
+
+@if (error(); as message) {
+  <app-status-banner kind="error" [message]="message" />
+}
+
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="field">
+    <label for="booking-title">Meeting title</label>
+    <input id="booking-title" type="text" formControlName="title" maxlength="200"
+      placeholder="e.g. Weekly planning" autocomplete="off" />
+    @if (form.controls.title.touched && form.controls.title.invalid) {
+      <small class="field-error">Enter a title of up to 200 characters.</small>
+    }
+  </div>
+
+  <div class="field">
+    <label for="booked-by">Booked by</label>
+    <input id="booked-by" type="text" formControlName="bookedBy" maxlength="254"
+      placeholder="Your name or email" autocomplete="name" />
+    @if (form.controls.bookedBy.touched && form.controls.bookedBy.invalid) {
+      <small class="field-error">Enter a name or email of up to 254 characters.</small>
+    }
+  </div>
+
+  <div class="time-fields">
+    <div class="field">
+      <label for="start-time">Start time</label>
+      <input id="start-time" type="time" formControlName="startTime" min="08:00" max="20:00" />
+      @if (form.controls.startTime.touched && form.controls.startTime.invalid) {
+        <small class="field-error">Enter a start time.</small>
+      }
+    </div>
+    <div class="field">
+      <label for="end-time">End time</label>
+      <input id="end-time" type="time" formControlName="endTime" min="08:00" max="20:00" />
+      @if (form.controls.endTime.touched && form.controls.endTime.invalid) {
+        <small class="field-error">Enter an end time.</small>
+      }
+    </div>
+  </div>
+
+  @if (form.touched && form.hasError('endNotAfterStart')) {
+    <small class="field-error">End time must be after start time.</small>
+  }
+  @if (form.touched && form.hasError('outsideWorkingHours')) {
+    <small class="field-error">Choose times between 08:00 and 20:00 Cairo time.</small>
+  }
+  @if (form.touched && form.hasError('durationTooLong')) {
+    <small class="field-error">Bookings can last up to four hours.</small>
+  }
+  @if (form.touched && form.hasError('invalidTime')) {
+    <small class="field-error">Enter valid start and end times.</small>
+  }
+
+  <p class="form-hint">Working hours: 08:00–20:00 · Up to 4 hours</p>
+  <button class="submit-button" type="submit" [disabled]="saving()">
+    {{ saving() ? 'Creating booking…' : 'Create booking' }}
+    <span aria-hidden="true">→</span>
+  </button>
+</form>
