@@ -97,7 +97,13 @@ On 2026-12-11, a fresh clone restored and built both projects, ran backend and f
 
 ## Screenshots
 
-[Rooms](docs/screenshots/rooms.png) · [Daily schedule](docs/screenshots/schedule.png) · [Mobile schedule](docs/screenshots/mobile-schedule.png) · [Availability results](docs/screenshots/availability-results.png) · [Prefilled booking](docs/screenshots/availability-prefill.png) · [Mobile search](docs/screenshots/availability-mobile.png)
+![Rooms page](docs/screenshots/rooms.png)
+
+![Daily room schedule](docs/screenshots/schedule.png)
+
+![Available-room search results](docs/screenshots/availability-results.png)
+
+More views: [mobile schedule](docs/screenshots/mobile-schedule.png), [prefilled booking](docs/screenshots/availability-prefill.png), and [mobile search](docs/screenshots/availability-mobile.png).
 
 ## Limitations and future improvements
 
