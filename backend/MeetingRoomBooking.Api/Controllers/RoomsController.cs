@@ -15,6 +15,21 @@ public class RoomsController(IRoomService roomService, IBookingService bookingSe
         return Ok(await roomService.GetRoomsAsync(cancellationToken));
     }
 
+    /// <summary>Find rooms available for a Cairo-local booking interval.</summary>
+    /// <remarks>This search is informational; booking creation checks availability again.</remarks>
+    [HttpGet("available")]
+    [EndpointSummary("Find available rooms")]
+    [EndpointDescription("Search by explicit-offset timestamps and positive minimum capacity. Results are informational and do not reserve a room.")]
+    [ProducesResponseType(typeof(IReadOnlyList<RoomResponseDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<IReadOnlyList<RoomResponseDto>>> GetAvailableRooms(
+        [FromQuery] string? startTime, [FromQuery] string? endTime,
+        [FromQuery] int? minCapacity, CancellationToken cancellationToken)
+    {
+        return Ok(await roomService.GetAvailableRoomsAsync(
+            startTime, endTime, minCapacity, cancellationToken));
+    }
+
     [HttpGet("{id:int}/bookings")]
     [ProducesResponseType(typeof(IReadOnlyList<BookingResponseDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

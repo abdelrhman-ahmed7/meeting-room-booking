@@ -80,5 +80,10 @@ public sealed class BookingApiFixture : WebApplicationFactory<Program>
         public Task<IReadOnlyList<RoomResponseDto>> GetRoomsAsync(
             CancellationToken cancellationToken) =>
             throw new InvalidOperationException("Sensitive internal test message");
+
+        public Task<IReadOnlyList<RoomResponseDto>> GetAvailableRoomsAsync(
+            string? startTime, string? endTime, int? minCapacity,
+            CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("Sensitive internal test message");
     }
 }
